@@ -118,7 +118,9 @@ export async function POST(req: Request) {
     body = {};
   }
 
-  const prompt = (body.text ?? "Create a studio hero image").trim();
+  const prompt = (body.text ?? "").trim();
+  const displaySubject = prompt ? `"${prompt.slice(0, 80)}"` : "your attached media";
+  const cardTitle = prompt ? prompt.slice(0, 36) : "Referenced Variation";
   const responseId = `demo_resp_${Date.now()}`;
   const conversationId = body.conversationId || `demo_conv_${Date.now()}`;
   const isResumed = body.phase === "answered";
@@ -166,7 +168,7 @@ export async function POST(req: Request) {
               label: "Interpreting creative brief",
               content: isResumed
                 ? `Incorporating user decision (${body.answerSummary || "confirmed"}) and preparing final render.`
-                : `Analyzing subject, lighting, mood, and aspect ratio for: "${prompt.slice(0, 120)}"`,
+                : `Analyzing subject, lighting, mood, and aspect ratio for: ${displaySubject}`,
               status: "completed",
               started_at: startTime,
               ended_at: Date.now(),
@@ -193,7 +195,7 @@ export async function POST(req: Request) {
               type: "fal.input_request",
               kind: "approval",
               status: "pending",
-              prompt: `Approve generation for "${prompt.slice(0, 80)}"? (Interactive Preview · $0.00 real spend)`,
+              prompt: `Approve generation for ${displaySubject}? (Interactive Preview · $0.00 real spend)`,
               target: { item_id: `plan_${responseId}`, revision: 1 },
               accepted_answers: ["approve", "reject"],
             },
@@ -210,7 +212,7 @@ export async function POST(req: Request) {
               progress: { completed: 0, total: 1, message: "Waiting for your approval" },
             },
           ],
-          estimatedCost: 0.04,
+          estimatedCost: 0,
         });
         send({ type: "snapshot", response: approvalSnap });
         send({ type: "done", response: approvalSnap });
@@ -248,7 +250,7 @@ export async function POST(req: Request) {
               ],
             },
           ],
-          estimatedCost: 0.04,
+          estimatedCost: 0,
         });
         send({ type: "snapshot", response: clarifySnap });
         send({ type: "done", response: clarifySnap });
@@ -307,7 +309,7 @@ export async function POST(req: Request) {
           {
             role: "primary",
             url: makeSvgStudioCard(
-              prompt.slice(0, 36) || "Creative Frame",
+              cardTitle,
               `Option A · ${body.answerSummary || "Editorial Studio Lighting"} · Add FAL_KEY for live fal generations`,
               ["#0f172a", "#312e81", "#c2410c"]
             ),
@@ -328,8 +330,8 @@ export async function POST(req: Request) {
           {
             role: "primary",
             url: makeSvgStudioCard(
-              prompt.slice(0, 36) || "Creative Frame",
-              `Option B · Alternate warm contrast · Click "Use as Reference" to iterate`,
+              cardTitle,
+              `Option B · Alternate warm contrast · Click Reference to iterate`,
               ["#111827", "#065f46", "#d97706"]
             ),
             mime_type: "image/svg+xml",
