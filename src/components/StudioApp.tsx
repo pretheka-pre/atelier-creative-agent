@@ -259,12 +259,12 @@ export function StudioApp() {
   }, [hydrated, status?.configured, activeThread, resumeResponseStream]);
 
   const sendPrompt = useCallback(
-    async (overrideText?: string) => {
+    async (overrideText?: string, forceDemo?: boolean) => {
       const promptText = (overrideText ?? draftText).trim();
       const attachments = overrideText ? [] : [...draftAttachments];
       if (!promptText && attachments.length === 0) return;
 
-      const useDemo = !status?.configured && demoMode;
+      const useDemo = forceDemo ?? (!status?.configured && demoMode);
 
       // Clear draft right away for snappy UX
       if (!overrideText) {
@@ -695,6 +695,11 @@ export function StudioApp() {
             onUseArtifactAsReference={handleUseArtifactAsReference}
             onOpenLightbox={(artifact, url) => setLightbox({ artifact, url })}
             onRetryPrompt={(prompt) => void sendPrompt(prompt)}
+            onEnablePreviewAndRetry={(prompt) => {
+              setDemoMode(true);
+              void sendPrompt(prompt, true);
+            }}
+            falConfigured={Boolean(status?.configured)}
             answeringDisabled={isStreaming}
           />
         </div>

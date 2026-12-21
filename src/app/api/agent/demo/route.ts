@@ -345,7 +345,7 @@ export async function POST(req: Request) {
         status: "completed",
         phase: "finished",
         outputText:
-          "Here are two preview concept frames demonstrating the thread, live progress, and artifact loop. Add a `FAL_KEY` (with the `AGENT` permission preset) in `.env.local` to switch seamlessly to real fal Agent image and video generation.",
+          "Here are two preview concept frames demonstrating the thread, live progress, and artifact loop. Add a FAL_KEY (with the AGENT permission preset) in .env.local to switch seamlessly to real fal Agent image and video generation.",
         artifacts: [art1, art2],
         operations: [
           {

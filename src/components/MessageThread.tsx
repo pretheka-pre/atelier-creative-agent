@@ -70,6 +70,8 @@ interface MessageThreadProps {
   onUseArtifactAsReference: (artifact: AgentArtifact, url: string) => void;
   onOpenLightbox: (artifact: AgentArtifact, url: string) => void;
   onRetryPrompt?: (text: string) => void;
+  onEnablePreviewAndRetry?: (text: string) => void;
+  falConfigured?: boolean;
   answeringDisabled?: boolean;
 }
 
@@ -80,6 +82,8 @@ export function MessageThread({
   onUseArtifactAsReference,
   onOpenLightbox,
   onRetryPrompt,
+  onEnablePreviewAndRetry,
+  falConfigured,
   answeringDisabled,
 }: MessageThreadProps) {
   if (turns.length === 0) {
@@ -211,7 +215,7 @@ export function MessageThread({
                     Simulated Preview
                   </span>
                 )}
-                {typeof costValue === "number" && costValue > 0 && (
+                {!turn.isDemo && typeof costValue === "number" && costValue > 0 && (
                   <span className="font-mono text-[10px] text-zinc-500">
                     ${costValue.toFixed(3)}
                   </span>
@@ -285,14 +289,28 @@ export function MessageThread({
                     <span>{turn.error || resp?.error?.message}</span>
                   </div>
                   {prevUserText && onRetryPrompt && (
-                    <button
-                      type="button"
-                      onClick={() => onRetryPrompt(prevUserText)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-rose-400/25 bg-rose-500/15 px-2 py-1 text-[11px] font-medium text-rose-100 hover:bg-rose-500/25"
-                    >
-                      <RefreshCw className="h-3 w-3" />
-                      Retry
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {!falConfigured &&
+                        onEnablePreviewAndRetry &&
+                        (turn.error || "").includes("FAL_KEY") && (
+                          <button
+                            type="button"
+                            onClick={() => onEnablePreviewAndRetry(prevUserText)}
+                            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-950 hover:bg-white"
+                          >
+                            <Sparkles className="h-3 w-3" />
+                            Try Preview
+                          </button>
+                        )}
+                      <button
+                        type="button"
+                        onClick={() => onRetryPrompt(prevUserText)}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-rose-400/25 bg-rose-500/15 px-2 py-1 text-[11px] font-medium text-rose-100 hover:bg-rose-500/25"
+                      >
+                        <RefreshCw className="h-3 w-3" />
+                        Retry
+                      </button>
+                    </div>
                   )}
                 </div>
               )}

@@ -148,7 +148,7 @@ export function MediaCard({
         <img
           src={url}
           alt="Generated visual artifact"
-          className="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.015]"
+          className="aspect-video w-full object-cover transition duration-300 group-hover:scale-[1.015]"
         />
       </button>
 
